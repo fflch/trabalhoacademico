@@ -23,7 +23,7 @@ Route::post('agendamentos/voltar_defesa/{agendamento}', [AgendamentoController::
 
 Route::post('excel', [AgendamentoController::class, 'excel']);
 
-Route::resource('agendamentos', AgendamentoController::class);
+Route::resource('agendamentos', AgendamentoController::class)->middleware('auth');
 Route::resource('bancas', BancaController::class)->only(['store', 'destroy']);
 Route::resource('files', FileController::class)->only(['store', 'show', 'destroy']);
 Route::resource('prof_externo', ProfExternoController::class);
