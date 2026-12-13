@@ -39,8 +39,11 @@ class DeclaracaoJob implements ShouldQueue
      */
     public function handle()
     {
-        if($this->professor->n_usp != null or $this->professor->prof_externo_id != null){
-            Mail::send(new DeclaracaoMail($this->agendamento, $this->professor));
+        $mail = new DeclaracaoMail($this->agendamento, $this->professor);
+
+        //Só envia quando existe um e-mail válido para o destinatário
+        if(!empty($mail->recipientEmail())){
+            Mail::send($mail);
         }
     }
 }

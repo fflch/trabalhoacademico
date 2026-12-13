@@ -31,6 +31,22 @@ class LiberacaoMail extends Mailable
     }
 
     /**
+     * Retorna o e-mail do destinatário ou null quando não há como enviar.
+     */
+    public function recipientEmail(): ?string
+    {
+        if($this->professor->n_usp != null){
+            return Pessoa::retornarEmailUsp($this->professor->n_usp);
+        }
+
+        if($this->professor->prof_externo_id != null){
+            return $this->professor->prof_externo->email ?? null;
+        }
+
+        return null;
+    }
+
+    /**
      * Build the message.
      *
      * @return $this
@@ -48,36 +64,23 @@ class LiberacaoMail extends Mailable
         $professores = Banca::where('agendamento_id',$this->agendamento->id)->orderBy('presidente','desc')->get();
         //Verifica, caso seja professor externo, para alterar a variável a ser usada no pdf
         $agendamento = $this->agendamento;
-        
-        if($this->professor->n_usp != null){
-            $professor = $this->professor;
-            $pdf = PDF::loadView("pdfs.documentos_bancas.oficio", compact(['agendamento','professores','professor','configs']));
-            if(Pessoa::retornarEmailUsp($this->professor->n_usp) != null){
-                return $this->view('emails.liberacao')
-                    ->to(Pessoa::retornarEmailUsp($this->professor->n_usp))
-                    ->subject($subject)
-                    ->attachData($pdf->output(), Pessoa::dump($this->professor->n_usp)['nompes'].".pdf")
-                    ->with([
-                        'agendamento' => $this->agendamento,
-                        'professor' => $this->professor,
-                        'url' => $url,
-                    ]);    
-            }
-        }
-        elseif($this->professor->prof_externo_id != null){
-            $professor = $this->professor->prof_externo;
-            $pdf = PDF::loadView("pdfs.documentos_bancas.oficio", compact(['agendamento','professores','professor','configs']));
-            if($this->professor->prof_externo->email != null){
-                return $this->view('emails.liberacao')
-                ->to($this->professor->prof_externo->email)
-                ->subject($subject)
-                ->attachData($pdf->output(), $this->professor->prof_externo->nome.".pdf")
-                ->with([
-                    'agendamento' => $this->agendamento,
-                    'professor' => $this->professor->prof_externo,
-                    'url' => $url,
-                ]);    
-            }
-        }
+        $externo = $this->professor->n_usp == null;
+        $professor = $externo ? $this->professor->prof_externo : $this->professor;
+
+        $nome = $externo
+            ? ($professor->nome ?? null)
+            : (Pessoa::dump($this->professor->n_usp)['nompes'] ?? null);
+
+        $pdf = PDF::loadView("pdfs.documentos_bancas.oficio", compact(['agendamento','professores','professor','configs']));
+
+        return $this->view('emails.liberacao')
+            ->to($this->recipientEmail())
+            ->subject($subject)
+            ->attachData($pdf->output(), ($nome ?? 'oficio').".pdf")
+            ->with([
+                'agendamento' => $this->agendamento,
+                'professor' => $professor,
+                'url' => $url,
+            ]);
     }
 }
