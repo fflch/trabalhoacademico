@@ -27,6 +27,12 @@ use App\Exports\ExcelExport;
 
 class AgendamentoController extends Controller
 {
+    public function __construct()
+    {
+        //Exige login em todas as ações, exceto a visualização pública e o link assinado de arquivo
+        $this->middleware('auth')->except(['show', 'acesso_autorizado']);
+    }
+
     public function index(Request $request)
     {
         if(Gate::allows('admin')){
@@ -100,14 +106,19 @@ class AgendamentoController extends Controller
 
     public function show(Agendamento $agendamento, Stepper $stepper)
     {
-        $this->authorize('logado');
-        if($agendamento->numero_usp_do_orientador == auth()->user()->codpes){
-            Gate::authorize('docente',$agendamento);
-        }elseif($agendamento->user_id == auth()->user()->id){
-            Gate::authorize('owner', $agendamento);
-        }else{
-            Gate::authorize("biblioteca");
-        }
+        $user = auth()->user();
+
+        //Trabalhos já divulgados podem ser vistos por qualquer pessoa
+        $statusPublicos = ['Em Avaliação', 'Aprovado C/ Correções', 'Aprovado', 'Publicação'];
+        $publico = $agendamento->publicado == 'Sim' or in_array($agendamento->status, $statusPublicos);
+
+        //Rascunhos e demais status ficam restritos ao dono, orientador, admin e biblioteca
+        $autorizado = $publico
+            or ($user && $agendamento->user_id == $user->id)
+            or ($user && $agendamento->numero_usp_do_orientador == $user->codpes)
+            or Gate::allows('biblioteca');
+
+        abort_unless($autorizado, 403);
 
         if($agendamento->data_liberacao == null and $agendamento->data_enviado_avaliacao != null){
             $stepper->setCurrentStepName('Em Análise');
@@ -120,15 +131,11 @@ class AgendamentoController extends Controller
         }
         $dias = Carbon::now()->diff($agendamento->data_da_defesa)->days;
 
-        if(!auth()->check()) return redirect('/');
-
-        if(auth()->check() or in_array($agendamento->status,['Em Avaliação', 'Aprovado', 'Aprovado C/ Correções'])){
-            return view('agendamentos.show')->with([
-                'agendamento' => $agendamento,
-                'dias' => $dias,
-                'stepper' => $stepper->render(),
-            ]);
-        }
+        return view('agendamentos.show')->with([
+            'agendamento' => $agendamento,
+            'dias' => $dias,
+            'stepper' => $stepper->render(),
+        ]);
     }
 
     public function edit(Agendamento $agendamento)
