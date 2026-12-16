@@ -38,8 +38,11 @@ class AgendamentoController extends Controller
         if(Gate::allows('admin')){
             $agendamentos = $this->search($request);
         }else{
-            $agendamentos = Agendamento::where('user_id',auth()->user()->id)
-                                        ->orwhere('numero_usp_do_orientador',auth()->user()->codpes)
+            $user = $request->user();
+            abort_unless($user, 401);
+
+            $agendamentos = Agendamento::where('user_id',$user->id)
+                                        ->orWhere('numero_usp_do_orientador',$user->codpes)
                                         ->paginate(20);
         }
 
