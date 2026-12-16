@@ -29,8 +29,8 @@ class AgendamentoController extends Controller
 {
     public function __construct()
     {
-        //Exige login em todas as ações, exceto a visualização pública e o link assinado de arquivo
-        $this->middleware('auth')->except(['show', 'acesso_autorizado']);
+        //Exige login em todas as ações, exceto o link assinado de arquivo
+        $this->middleware('auth')->except(['acesso_autorizado']);
     }
 
     public function index(Request $request)

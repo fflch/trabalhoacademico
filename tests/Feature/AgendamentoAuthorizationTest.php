@@ -9,10 +9,19 @@ use App\Http\Controllers\AgendamentoController;
 use Fflch\LaravelFflchStepper\Stepper;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class AgendamentoAuthorizationTest extends TestCase
 {
+    public function test_agendamento_show_route_requires_authentication(): void
+    {
+        $route = Route::getRoutes()->getByName('agendamentos.show');
+
+        $this->assertNotNull($route);
+        $this->assertContains('auth', $route->gatherMiddleware());
+    }
+
     public function test_owner_can_open_an_unpublished_agendamento(): void
     {
         $user = new User;
