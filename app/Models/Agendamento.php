@@ -29,6 +29,12 @@ class Agendamento extends Model
         'Publicação',
     ];
 
+    public function isPubliclyVisible(): bool
+    {
+        return $this->publicado == 'Sim'
+            || in_array($this->status, ['Em Avaliação', 'Aprovado C/ Correções', 'Aprovado', 'Publicação'], true);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

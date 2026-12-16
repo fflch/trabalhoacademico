@@ -11,36 +11,27 @@ class FilePolicy
 {
     use HandlesAuthorization;
 
-    public $is_superAdmin, $biblioteca;
-    
-    /**
-     * Create a new policy instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->is_superAdmin = Gate::allows('admin');
-        $this->biblioteca = explode(',', trim(env('CODPES_BIBLIOTECA')));
-
-    }
-
     /**
      * Determine whether the user can view the model.
      *
-     * @param  \App\Models\User  $user
+     * @param  \App\Models\User|null  $user
      * @param  \App\Models\File  $file
      * @return mixed
      */
-    public function view(User $user, File $file)
+    public function view(?User $user, File $file)
     {
-        if($file->agendamento->publicado == 'Sim'){
+        if (!$user) {
+            return false;
+        }
+
+        if ($file->agendamento->publicado == 'Sim') {
             return true;
         }
-        elseif($user->id == $file->agendamento->user_id or $user->codpes == $file->agendamento->numero_usp_do_orientador or $this->is_superAdmin or in_array($user->codpes, $this->biblioteca)){
-            return true;
-        }
-        return false;
+
+        return $user->id == $file->agendamento->user_id
+            || $user->codpes == $file->agendamento->numero_usp_do_orientador
+            || Gate::forUser($user)->allows('admin')
+            || in_array($user->codpes, explode(',', trim(env('CODPES_BIBLIOTECA'))));
     }
 
     /**
@@ -79,7 +70,7 @@ class FilePolicy
         # pelo owner
         # nos status: em elaboração e aprovado com correção
         $status = ["Em Elaboração","Aprovado C/ Correções"];
-        if(in_array($file->agendamento->status,$status) && ($file->agendamento->user_id == $user->id or $this->is_superAdmin)){
+        if(in_array($file->agendamento->status,$status) && ($file->agendamento->user_id == $user->id or Gate::forUser($user)->allows('admin'))){
            return true;
         }
         return false;

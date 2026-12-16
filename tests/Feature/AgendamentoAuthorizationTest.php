@@ -1,0 +1,50 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Agendamento;
+use App\Models\File;
+use App\Models\User;
+use App\Http\Controllers\AgendamentoController;
+use Fflch\LaravelFflchStepper\Stepper;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Tests\TestCase;
+
+class AgendamentoAuthorizationTest extends TestCase
+{
+    public function test_owner_can_open_an_unpublished_agendamento(): void
+    {
+        $user = new User;
+        $user->id = 10;
+        Auth::login($user);
+
+        $agendamento = new Agendamento([
+            'user_id' => $user->id,
+            'publicado' => 'Não',
+            'status' => 'Em Elaboração',
+            'data_da_defesa' => '01/01/2030 00:00',
+        ]);
+        $stepper = \Mockery::mock(Stepper::class);
+        $stepper->shouldReceive('setCurrentStepName')->once()->with('Em Elaboração');
+        $stepper->shouldReceive('render')->once()->andReturn('');
+
+        $view = (new AgendamentoController)->show($agendamento, $stepper);
+
+        $this->assertSame('agendamentos.show', $view->name());
+    }
+
+    public function test_guest_cannot_download_files_even_for_publicly_visible_agendamentos(): void
+    {
+        foreach (['Não', 'Sim'] as $publicado) {
+            $agendamento = new Agendamento([
+                'publicado' => $publicado,
+                'status' => 'Em Avaliação',
+            ]);
+            $file = new File;
+            $file->setRelation('agendamento', $agendamento);
+
+            $this->assertFalse(Gate::forUser(null)->allows('view', $file));
+        }
+    }
+}

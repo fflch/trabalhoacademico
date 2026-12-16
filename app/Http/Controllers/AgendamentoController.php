@@ -111,15 +111,10 @@ class AgendamentoController extends Controller
     {
         $user = auth()->user();
 
-        //Trabalhos já divulgados podem ser vistos por qualquer pessoa
-        $statusPublicos = ['Em Avaliação', 'Aprovado C/ Correções', 'Aprovado', 'Publicação'];
-        $publico = $agendamento->publicado == 'Sim' or in_array($agendamento->status, $statusPublicos);
-
-        //Rascunhos e demais status ficam restritos ao dono, orientador, admin e biblioteca
-        $autorizado = $publico
-            or ($user && $agendamento->user_id == $user->id)
-            or ($user && $agendamento->numero_usp_do_orientador == $user->codpes)
-            or Gate::allows('biblioteca');
+        $autorizado = $agendamento->isPubliclyVisible()
+            || ($user && $agendamento->user_id == $user->id)
+            || ($user && $agendamento->numero_usp_do_orientador == $user->codpes)
+            || ($user && Gate::forUser($user)->allows('biblioteca'));
 
         abort_unless($autorizado, 403);
 
