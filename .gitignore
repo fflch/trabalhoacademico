@@ -15,3 +15,4 @@ yarn-error.log
 /storage/debugbar/
 /public/vendor
 .phpunit.cache/
+/replunidade

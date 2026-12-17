@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "10c3cca51ce076b6b45566bbd5977fdb",
+    "content-hash": "c855ad7ea78263c665c1c24bd55dea68",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -58,8 +58,7 @@
                 "issues": "https://github.com/awslabs/aws-crt-php/issues",
                 "source": "https://github.com/awslabs/aws-crt-php/tree/v1.2.7"
             },
-            "time": "2024-10-18T22:15:13+00:00",
-            "published-time": "2024-10-23T18:30:53+00:00"
+            "time": "2024-10-18T22:15:13+00:00"
         },
         {
             "name": "aws/aws-sdk-php",
@@ -156,8 +155,7 @@
                 "issues": "https://github.com/aws/aws-sdk-php/issues",
                 "source": "https://github.com/aws/aws-sdk-php/tree/3.403.6"
             },
-            "time": "2026-11-13T19:03:43+00:00",
-            "published-time": "2026-11-13T19:12:14+00:00"
+            "time": "2026-11-13T19:03:43+00:00"
         },
         {
             "name": "axn/laravel-stepper",
@@ -2998,8 +2996,7 @@
             "support": {
                 "source": "https://github.com/thephpleague/flysystem-aws-s3-v3/tree/3.35.3"
             },
-            "time": "2026-08-08T16:19:23+00:00",
-            "published-time": "2026-08-22T12:57:21+00:00"
+            "time": "2026-08-08T16:19:23+00:00"
         },
         {
             "name": "league/flysystem-local",
@@ -3864,8 +3861,7 @@
                 "issues": "https://github.com/jmespath/jmespath.php/issues",
                 "source": "https://github.com/jmespath/jmespath.php/tree/2.9.2"
             },
-            "time": "2026-07-06T18:56:19+00:00",
-            "published-time": "2026-07-06T18:56:41+00:00"
+            "time": "2026-07-06T18:56:19+00:00"
         },
         {
             "name": "nesbot/carbon",
@@ -6393,8 +6389,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-04T08:39:20+00:00",
-            "published-time": "2026-11-04T11:32:01+00:00"
+            "time": "2026-11-04T08:39:20+00:00"
         },
         {
             "name": "symfony/finder",
@@ -8532,16 +8527,16 @@
         },
         {
             "name": "uspdev/laravel-usp-theme",
-            "version": "2.8.39",
+            "version": "2.8.47",
             "source": {
                 "type": "git",
                 "url": "https://github.com/uspdev/laravel-usp-theme.git",
-                "reference": "c5f25d8957aab46b4669d14cec0e79fbc44a37b9"
+                "reference": "62f208c29d92713166ef02c8cc5efb0c94b4b778"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/uspdev/laravel-usp-theme/zipball/c5f25d8957aab46b4669d14cec0e79fbc44a37b9",
-                "reference": "c5f25d8957aab46b4669d14cec0e79fbc44a37b9",
+                "url": "https://api.github.com/repos/uspdev/laravel-usp-theme/zipball/62f208c29d92713166ef02c8cc5efb0c94b4b778",
+                "reference": "62f208c29d92713166ef02c8cc5efb0c94b4b778",
                 "shasum": ""
             },
             "require": {
@@ -8579,9 +8574,9 @@
             "description": "usp theme for laravel",
             "support": {
                 "issues": "https://github.com/uspdev/laravel-usp-theme/issues",
-                "source": "https://github.com/uspdev/laravel-usp-theme/tree/2.8.39"
+                "source": "https://github.com/uspdev/laravel-usp-theme/tree/2.8.47"
             },
-            "time": "2026-08-31T19:10:16+00:00"
+            "time": "2026-12-07T03:39:15+00:00"
         },
         {
             "name": "uspdev/laravel-usp-validators",
@@ -8892,8 +8887,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-26T05:33:54+00:00",
-            "published-time": "2026-04-26T05:43:38+00:00"
+            "time": "2026-04-26T05:33:54+00:00"
         }
     ],
     "packages-dev": [
@@ -11693,5 +11687,5 @@
         "php": "^8.3.10"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.6.0"
 }

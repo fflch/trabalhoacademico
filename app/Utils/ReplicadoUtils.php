@@ -5,13 +5,18 @@ use Uspdev\Replicado\DB as DBreplicado;
 use Uspdev\Replicado\Uteis;
 use Uspdev\Replicado\Graduacao;
 use Uspdev\Replicado\Pessoa;
+use Illuminate\Support\Facades\Cache;
 
 class ReplicadoUtils {
 
     public static function listarDocentes(){
         $unidade = getenv('REPLICADO_CODUNDCLG');
-        $query = "SELECT DISTINCT l.codpes, l.nompes from LOCALIZAPESSOA l where l.tipvinext LIKE '%Docente%' and l.codundclg = {$unidade} ORDER BY l.nompes";
-        return DBreplicado::fetchAll($query);
+        $cacheKey = 'replicado.docentes.unidade.' . $unidade;
+
+        return Cache::remember($cacheKey, 300, function () use ($unidade) {
+            $query = "SELECT DISTINCT l.codpes, l.nompes from LOCALIZAPESSOA l where l.tipvinext LIKE '%Docente%' and l.codundclg = {$unidade} ORDER BY l.nompes";
+            return DBreplicado::fetchAll($query);
+        });
     }
 
     public static function setorAluno($codpes, $codundclgi)
