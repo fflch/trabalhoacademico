@@ -10,6 +10,7 @@ use Fflch\LaravelFflchStepper\Stepper;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class AgendamentoAuthorizationTest extends TestCase
@@ -20,6 +21,16 @@ class AgendamentoAuthorizationTest extends TestCase
 
         $this->assertNotNull($route);
         $this->assertContains('auth', $route->gatherMiddleware());
+    }
+
+    public function test_agendamento_index_rejects_missing_user_before_checking_admin_gate(): void
+    {
+        try {
+            (new AgendamentoController)->index(request());
+            $this->fail('The index action should reject requests without an authenticated user.');
+        } catch (HttpException $exception) {
+            $this->assertSame(401, $exception->getStatusCode());
+        }
     }
 
     public function test_owner_can_open_an_unpublished_agendamento(): void

@@ -35,12 +35,12 @@ class AgendamentoController extends Controller
 
     public function index(Request $request)
     {
-        if(Gate::allows('admin')){
+        $user = $request->user();
+        abort_unless($user, 401);
+
+        if(Gate::forUser($user)->allows('admin')){
             $agendamentos = $this->search($request);
         }else{
-            $user = $request->user();
-            abort_unless($user, 401);
-
             $agendamentos = Agendamento::where('user_id',$user->id)
                                         ->orWhere('numero_usp_do_orientador',$user->codpes)
                                         ->paginate(20);
